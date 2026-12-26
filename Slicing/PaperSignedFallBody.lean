@@ -558,9 +558,9 @@ theorem accum_apply (j : Fin k) (r : Fin d) :
   rw [imageBlock,disp,← Matrix.mul_assoc,Matrix.mul_apply]
   simp only [M,block,of_apply,dite_eq_left p.isLt]
 
-theorem accum_log : H (accum (imageBlock c D X b) l) 1 =
+theorem accum_log : Cutoff.H (accum (imageBlock c D X b) l) 1 =
     ∑ j, log (1+∑ r, (∑ i, operator c D b j i * X i r)^2) := by
-  simp only [H,one_mul,normSq,dotProduct,Matrix.row,accum_apply,sq]
+  simp only [Cutoff.H,one_mul,normSq,dotProduct,Matrix.row,accum_apply,sq]
 
 theorem block_total (n k l : ℕ) {d : ℕ} (X : Fin (size n k l) → Fin d → ℝ)
     (b : Fin 2) :
@@ -1352,7 +1352,7 @@ structure Restriction (D : Rows k n) (E : Rows k' n) where
   rows : ∀ i j, D i j = weight i * E (keep i) j
 
 theorem Restriction.log (h : Restriction D E) (Y : Rows n d) :
-    H (D*Y) 1 ≤ 2*H (E*Y) 1 := by
+    Cutoff.H (D*Y) 1 ≤ 2*Cutoff.H (E*Y) 1 := by
   let f (j : Fin k') := Real.log (1+normSq ((E*Y).row j))
   have hrow (i : Fin k) :
       (D*Y).row i = h.weight i • (E*Y).row (h.keep i) := by
@@ -1375,7 +1375,7 @@ theorem Restriction.log (h : Restriction D E) (Y : Rows n d) :
       log_nonneg (le_add_of_nonneg_right (normSq_nn _))
   have hsum := sum_le_sum hu
   rw [← mul_sum] at hsum
-  simp only [H,one_pow,one_mul]
+  simp only [Cutoff.H,one_pow,one_mul]
   exact hsum.trans (mul_le_mul_of_nonneg_left hs (by norm_num))
 
 /-- The partial-sum bound in (45) may use (∑ b_K)², even when
@@ -1433,8 +1433,8 @@ open Matrix Finset Real Insertions Cutoff
 variable {k n m l d : ℕ} {q C A L δ : ℝ}
 
 theorem h_add (X Y : Rows k d) :
-    H (X+Y) 1 ≤ 2*(H X 1 + H Y 1) := by
-  simp only [H,one_pow,one_mul,← sum_add_distrib,mul_sum]
+    Cutoff.H (X+Y) 1 ≤ 2*(Cutoff.H X 1 + Cutoff.H Y 1) := by
+  simp only [Cutoff.H,one_pow,one_mul,← sum_add_distrib,mul_sum]
   refine sum_le_sum fun i _ => ?_
   let x := X.row i
   let y := Y.row i
@@ -1451,8 +1451,8 @@ theorem h_add (X Y : Rows k d) :
   rw [log_pow,log_mul (by positivity) (by positivity),Nat.cast_ofNat] at h
   exact h
 
-theorem h_triple (X : Fin 3 → Rows k d) {A : ℝ} (h : ∀ i, H (X i) 1 ≤ A) :
-    H (∑ i, X i) 1 ≤ 10*A := by
+theorem h_triple (X : Fin 3 → Rows k d) {A : ℝ} (h : ∀ i, Cutoff.H (X i) 1 ≤ A) :
+    Cutoff.H (∑ i, X i) 1 ≤ 10*A := by
   rw [Fin.sum_univ_three]
   linarith only [h 0,h 1,h 2,h_add (X 0+X 1) (X 2),h_add (X 0) (X 1)]
 
@@ -1477,7 +1477,7 @@ theorem collection_estimate {tag : ℕ → Fin 3} {i : Fin 3}
     (hδ : 1/L^3 ≤ δ) (hδ' : δ ≤ L^6)
     (G : ℕ → Rows n (size n k l)) (hG : ∀ j, tag j ≠ i → G j = 0)
     (hop : ∀ p < l, ∀ z, normSq ((G p)ᵀ *ᵥ z) ≤ (L^153)^2 * normSq z) :
-    H (D*accum (slice c b G) l) 1 ≤
+    Cutoff.H (D*accum (slice c b G) l) 1 ≤
       2*Tilt.result C*(A/δ + δ * ∑ p ∈ range l, frobSq (G p)) := by
   have hd := lt_of_lt_of_le (by positivity : 0 < 1/L^3) hδ
   obtain ⟨k',E,⟨he⟩,⟨g⟩⟩ := h δ hδ hδ' G hG hop
