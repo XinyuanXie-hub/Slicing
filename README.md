@@ -6,6 +6,10 @@ This project uses Lean to verify the lower-bound conclusion of Theorem 1 from th
 
 The proof uses [Gabriel Dahia’s formalization of the Komlós bound](https://github.com/gdahia/Komlos/tree/d802857449234318d557361b1dbb0a27e0258528), included under the [Apache 2.0 license](Slicing/Komlos/LICENSE).
 
+## Companion research draft
+
+[Lower bounds for slicing the hypercube — collected proofs and estimates](docs/slicing-collected.pdf) (PDF, 234 pages) brings together the original manuscript, a mathematical exposition of the Lean proof, and a proposed stronger lower bound. The proposed strengthening still needs independent review. The Lean verification covers Theorem 1 below.
+
 ## Mathematical statements
 
 For $x \in \lbrace -1,1\rbrace^n$, let $x^{\oplus i} = x - 2x_i e_i$ be the vertex obtained by flipping coordinate $i$. A hyperplane $\lbrace \ell = 0\rbrace$ strictly slices the edge $\lbrace x,x^{\oplus i}\rbrace$ if
